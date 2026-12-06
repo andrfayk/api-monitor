@@ -6,7 +6,8 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 
 add_executable(api_monitor
         src/main.c
-        src/event.c)
+        src/event.c
+        src/buffer.c)
 
 if(NOT MSVC)
     target_compile_options(api_monitor PRIVATE -Wall -Wextra)

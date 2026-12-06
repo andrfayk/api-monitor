@@ -1,3 +1,6 @@
+#ifndef _EVENT_H
+#define _EVENT_H
+
 #define HOUR_MAX 23
 #define MINUTE_MAX 59
 #define NODE_MIN 1
@@ -18,3 +21,5 @@ typedef struct {
 int readEvent(Event *event);
 int isValidEvent(Event event);
 void printEvent(Event event);
+
+#endif
