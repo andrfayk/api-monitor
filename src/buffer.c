@@ -38,3 +38,33 @@ void archiveBuffer(Event buffer[], int count) {
         printEvent(buffer[i]);
     }
 }
+
+int isDuplicate(Event first, Event second) {
+    if (first.node == second.node && first.response == second.response &&
+        minutesBetween(first, second) <= DUPLICATE_MINUTES) {
+        return 1;
+    }
+    return 0;
+}
+
+int removeDuplicates(Event buffer[], int count, Event result[]) {
+    int i;
+    int j;
+    int resultCount;
+    int found;
+
+    resultCount = 0;
+    for (i = 0; i < count; i++) {
+        found = 0;
+        for (j = 0; j < resultCount; j++) {
+            if (isDuplicate(result[j], buffer[i])) {
+                found = 1;
+            }
+        }
+        if (found == 0) {
+            result[resultCount] = buffer[i];
+            resultCount++;
+        }
+    }
+    return resultCount;
+}

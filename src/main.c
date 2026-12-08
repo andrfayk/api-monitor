@@ -5,16 +5,20 @@
 int main() {
     Event event;
     Event buffer[MAX_EVENTS];
+    Event archive[MAX_EVENTS];
     int messageCount;
     int acceptedCount;
     int rejectedCount;
     int count;
+    int archiveCount;
+    int duplicateCount;
     int archivedCount;
 
     messageCount = 0;
     acceptedCount = 0;
     rejectedCount = 0;
     count = 0;
+    duplicateCount = 0;
     archivedCount = 0;
 
     printf("Сервис мониторинга API: приём и проверка сообщений.\n");
@@ -30,8 +34,10 @@ int main() {
             printEvent(event);
             count = addEvent(buffer, count, event);
             if (shouldArchive(buffer, count)) {
-                archiveBuffer(buffer, count);
-                archivedCount += count;
+                archiveCount = removeDuplicates(buffer, count, archive);
+                duplicateCount += count - archiveCount;
+                archiveBuffer(archive, archiveCount);
+                archivedCount += archiveCount;
                 count = 0;
             }
         } else {
@@ -42,13 +48,15 @@ int main() {
     }
 
     if (count > 0) {
-        archiveBuffer(buffer, count);
-        archivedCount += count;
+        archiveCount = removeDuplicates(buffer, count, archive);
+        duplicateCount += count - archiveCount;
+        archiveBuffer(archive, archiveCount);
+        archivedCount += archiveCount;
         count = 0;
     }
 
-    printf("\nВсего сообщений: %d, принято: %d, отклонено: %d, в архив: %d\n",
-           messageCount, acceptedCount, rejectedCount, archivedCount);
+    printf("\nВсего сообщений: %d, принято: %d, отклонено: %d, дубликатов: %d, в архив: %d\n",
+           messageCount, acceptedCount, rejectedCount, duplicateCount, archivedCount);
 
     return 0;
 }
