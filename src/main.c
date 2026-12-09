@@ -6,6 +6,7 @@ int main() {
     Event event;
     Event buffer[MAX_EVENTS];
     Event archive[MAX_EVENTS];
+    FILE *archiveFile;
     int messageCount;
     int acceptedCount;
     int rejectedCount;
@@ -26,6 +27,12 @@ int main() {
     printf("Пример: 10:05 3 12 250 (узел 3, 12 проверок, ответ 250 мс).\n");
     printf("Для завершения введите q.\n");
 
+    archiveFile = fopen(ARCHIVE_FILE, "w");
+    if (archiveFile == NULL) {
+        printf("Не удалось открыть файл %s\n", ARCHIVE_FILE);
+        return 1;
+    }
+
     while (readEvent(&event)) {
         messageCount++;
         if (isValidEvent(event)) {
@@ -36,7 +43,8 @@ int main() {
             if (shouldArchive(buffer, count)) {
                 archiveCount = removeDuplicates(buffer, count, archive);
                 duplicateCount += count - archiveCount;
-                archiveBuffer(archive, archiveCount);
+                sortEvents(archive, archiveCount);
+                archiveBuffer(archiveFile, archive, archiveCount);
                 archivedCount += archiveCount;
                 count = 0;
             }
@@ -50,13 +58,17 @@ int main() {
     if (count > 0) {
         archiveCount = removeDuplicates(buffer, count, archive);
         duplicateCount += count - archiveCount;
-        archiveBuffer(archive, archiveCount);
+        sortEvents(archive, archiveCount);
+        archiveBuffer(archiveFile, archive, archiveCount);
         archivedCount += archiveCount;
         count = 0;
     }
 
     printf("\nВсего сообщений: %d, принято: %d, отклонено: %d, дубликатов: %d, в архив: %d\n",
            messageCount, acceptedCount, rejectedCount, duplicateCount, archivedCount);
+
+    fclose(archiveFile);
+    printf("Архив сохранён в файл %s\n", ARCHIVE_FILE);
 
     return 0;
 }

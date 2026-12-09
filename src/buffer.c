@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "buffer.h"
 
 int addEvent(Event buffer[], int count, Event event) {
@@ -30,12 +31,14 @@ int shouldArchive(Event buffer[], int count) {
     return 0;
 }
 
-void archiveBuffer(Event buffer[], int count) {
+void archiveBuffer(FILE *file, Event buffer[], int count) {
     int i;
 
-    printf("Архивация: %d записей\n", count);
+    printf("Архивация: %d записей -> %s\n", count, ARCHIVE_FILE);
     for (i = 0; i < count; i++) {
-        printEvent(buffer[i]);
+        fprintf(file, "%02d:%02d %d %d %d\n",
+                buffer[i].hour, buffer[i].minute, buffer[i].node,
+                buffer[i].checks, buffer[i].response);
     }
 }
 
@@ -67,4 +70,36 @@ int removeDuplicates(Event buffer[], int count, Event result[]) {
         }
     }
     return resultCount;
+}
+
+int compareEvents(const void *first, const void *second) {
+    const Event *eventA;
+    const Event *eventB;
+    int minutesA;
+    int minutesB;
+
+    eventA = (const Event *)first;
+    eventB = (const Event *)second;
+
+    if (eventA->node < eventB->node) {
+        return -1;
+    }
+    if (eventA->node > eventB->node) {
+        return 1;
+    }
+
+    minutesA = eventA->hour * MINUTES_PER_HOUR + eventA->minute;
+    minutesB = eventB->hour * MINUTES_PER_HOUR + eventB->minute;
+
+    if (minutesA < minutesB) {
+        return -1;
+    }
+    if (minutesA > minutesB) {
+        return 1;
+    }
+    return 0;
+}
+
+void sortEvents(Event events[], int count) {
+    qsort(events, count, sizeof(Event), compareEvents);
 }
