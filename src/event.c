@@ -11,6 +11,15 @@ int readEvent(Event *event) {
     return fieldsRead == EVENT_FIELD_COUNT;
 }
 
+void skipLine() {
+    int symbol;
+
+    symbol = getchar();
+    while (symbol != '\n' && symbol != EOF) {
+        symbol = getchar();
+    }
+}
+
 int isValidEvent(Event event) {
     if (event.hour < 0 || event.hour > HOUR_MAX) {
         return 0;

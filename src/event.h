@@ -19,6 +19,7 @@ typedef struct {
 } Event;
 
 int readEvent(Event *event);
+void skipLine();
 int isValidEvent(Event event);
 void printEvent(Event event);
 

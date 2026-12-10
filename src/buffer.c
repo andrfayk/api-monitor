@@ -13,11 +13,16 @@ int addEvent(Event buffer[], int count, Event event) {
 int minutesBetween(Event first, Event second) {
     int firstMinutes;
     int secondMinutes;
+    int difference;
 
     firstMinutes = first.hour * MINUTES_PER_HOUR + first.minute;
     secondMinutes = second.hour * MINUTES_PER_HOUR + second.minute;
+    difference = secondMinutes - firstMinutes;
 
-    return secondMinutes - firstMinutes;
+    if (difference < 0) {
+        difference += MINUTES_PER_DAY;
+    }
+    return difference;
 }
 
 int shouldArchive(Event buffer[], int count) {
@@ -31,15 +36,49 @@ int shouldArchive(Event buffer[], int count) {
     return 0;
 }
 
-void archiveBuffer(FILE *file, Event buffer[], int count) {
+void archiveBuffer(Event buffer[], int count) {
+    FILE *file;
     int i;
 
-    printf("Архивация: %d записей -> %s\n", count, ARCHIVE_FILE);
+    file = fopen(ARCHIVE_FILE, "a");
+    if (file == NULL) {
+        printf("Не удалось открыть файл %s\n", ARCHIVE_FILE);
+        return;
+    }
+
     for (i = 0; i < count; i++) {
         fprintf(file, "%02d:%02d %d %d %d\n",
                 buffer[i].hour, buffer[i].minute, buffer[i].node,
                 buffer[i].checks, buffer[i].response);
     }
+    fclose(file);
+    printf("Архивация: %d записей -> %s\n", count, ARCHIVE_FILE);
+}
+
+int findFirstByNode(char fileName[], int node, Event *found) {
+    FILE *file;
+    char line[LINE_LENGTH];
+    Event event;
+    int fieldsRead;
+    int result;
+
+    file = fopen(fileName, "r");
+    if (file == NULL) {
+        return 0;
+    }
+
+    result = 0;
+    while (result == 0 && fgets(line, LINE_LENGTH, file) != NULL) {
+        fieldsRead = sscanf(line, "%d:%d %d %d %d",
+                            &event.hour, &event.minute, &event.node,
+                            &event.checks, &event.response);
+        if (fieldsRead == EVENT_FIELD_COUNT && event.node == node) {
+            *found = event;
+            result = 1;
+        }
+    }
+    fclose(file);
+    return result;
 }
 
 int isDuplicate(Event first, Event second) {
@@ -75,8 +114,7 @@ int removeDuplicates(Event buffer[], int count, Event result[]) {
 int compareEvents(const void *first, const void *second) {
     const Event *eventA;
     const Event *eventB;
-    int minutesA;
-    int minutesB;
+    int difference;
 
     eventA = (const Event *)first;
     eventB = (const Event *)second;
@@ -88,16 +126,14 @@ int compareEvents(const void *first, const void *second) {
         return 1;
     }
 
-    minutesA = eventA->hour * MINUTES_PER_HOUR + eventA->minute;
-    minutesB = eventB->hour * MINUTES_PER_HOUR + eventB->minute;
-
-    if (minutesA < minutesB) {
+    difference = minutesBetween(*eventA, *eventB);
+    if (difference == 0) {
+        return 0;
+    }
+    if (difference < HALF_DAY_MINUTES) {
         return -1;
     }
-    if (minutesA > minutesB) {
-        return 1;
-    }
-    return 0;
+    return 1;
 }
 
 void sortEvents(Event events[], int count) {
