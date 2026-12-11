@@ -7,6 +7,7 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 add_executable(api_monitor
         src/main.c
         src/event.c
+        src/archive.c
         src/buffer.c)
 
 if(NOT MSVC)
