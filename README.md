@@ -168,6 +168,15 @@ gcc -o api_monitor src/*.c
 | пункт 1, сразу `q` | пустой буфер | архивации нет, вся статистика равна 0 |
 | пункт 3 после `case1` | поиск | узел 2: `10:15 2 8 300`; узел 7: записей нет |
 
+## Модули программы
+
+| Модуль | Назначение | Функции |
+| --- | --- | --- |
+| `main.c` | меню, ввод сообщений, запрос поиска, вывод статистики | `main`, `readLine`, `removeNewline`, `inputFromKeyboard`, `inputFromFile`, `searchNode`, `printStatistics` |
+| `event.h`, `event.c` | структура `Event`, границы полей, коды ошибок; разбор, проверка и вывод записи | `parseEvent`, `checkEvent`, `printEvent`, `printReason` |
+| `buffer.h`, `buffer.c` | структура `Monitor`, параметры регламента; обработка сообщений и архивация буфера | `initMonitor`, `processMessage`, `minutesBetween`, `shouldArchive`, `isDuplicate`, `removeDuplicates`, `sortEvents`, `archiveBuffer` |
+| `archive.h`, `archive.c` | имя файла архива; очистка, запись и поиск | `clearArchive`, `appendArchive`, `findFirstByNode` |
+
 ## Файлы
 
 - `.gitignore` — файлы, которые git не отслеживает.
